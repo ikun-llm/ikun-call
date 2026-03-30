@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.git/
+.DS_Store
+docs/
+*.md
+!README.md
+ikun-call-*.png
+.playwright-mcp/

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#09090b">
+    <title>ikun-call</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg">
+        <div class="bg-orb bg-orb--1"></div>
+        <div class="bg-orb bg-orb--2"></div>
+        <div class="bg-orb bg-orb--3"></div>
+        <div class="bg-noise"></div>
+    </div>
+
+    <div id="app">
+        <!-- ====== IDLE SCREEN ====== -->
+        <div id="idle-screen" class="screen active">
+            <div class="idle-top">
+                <div class="idle-badge">AI Voice Call</div>
+            </div>
+
+            <div class="idle-center">
+                <div class="avatar-wrapper avatar-wrapper--idle">
+                    <div class="avatar-ring avatar-ring--outer"></div>
+                    <div class="avatar-ring avatar-ring--inner"></div>
+                    <div class="avatar-glow"></div>
+                    <img src="/static/assets/ikun-avatar.png" alt="ikun" class="avatar-img">
+                </div>
+                <h1 class="idle-name">ikun-2.5B</h1>
+                <p class="idle-desc">练习时长两年半的 AI 练习生</p>
+                <p class="idle-meta">26M params · on-device · real-time</p>
+            </div>
+
+            <div class="idle-bottom">
+                <button id="call-btn" class="call-btn" aria-label="呼叫">
+                    <svg class="call-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                </button>
+                <span class="call-btn-label">按下呼叫</span>
+            </div>
+        </div>
+
+        <!-- ====== CALL SCREEN ====== -->
+        <div id="call-screen" class="screen">
+            <!-- Top bar -->
+            <div class="call-top">
+                <div id="call-timer" class="call-timer">00:00</div>
+                <div id="status-text" class="status-text">正在连接...</div>
+            </div>
+
+            <!-- Center: avatar + waveform -->
+            <div class="call-center">
+                <div class="avatar-wrapper avatar-wrapper--call">
+                    <canvas id="waveform-canvas" class="waveform-canvas" width="280" height="280"></canvas>
+                    <div id="pulse-ring-1" class="pulse-ring"></div>
+                    <div id="pulse-ring-2" class="pulse-ring pulse-ring--delayed"></div>
+                    <div class="avatar-glow avatar-glow--call"></div>
+                    <img src="/static/assets/ikun-avatar.png" alt="ikun" class="avatar-img avatar-img--call">
+                </div>
+                <h2 class="call-name">ikun-2.5B</h2>
+            </div>
+
+            <!-- Transcript panel -->
+            <div id="transcript-panel" class="transcript-panel">
+                <div class="transcript-handle" id="transcript-toggle">
+                    <div class="transcript-handle-bar"></div>
+                </div>
+                <div id="transcript" class="transcript"></div>
+            </div>
+
+            <!-- Bottom controls -->
+            <div class="call-controls">
+                <button id="mic-btn" class="ctl-btn ctl-btn--mic" disabled aria-label="麦克风">
+                    <svg class="ctl-icon ctl-icon--mic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="22"/>
+                    </svg>
+                    <svg class="ctl-icon ctl-icon--mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="2" y1="2" x2="22" y2="22"/>
+                        <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/>
+                        <path d="M5 10v2a7 7 0 0 0 12 5"/>
+                        <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/>
+                        <path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>
+                        <line x1="12" y1="19" x2="12" y2="22"/>
+                    </svg>
+                    <span class="ctl-label" id="mic-label">麦克风</span>
+                </button>
+
+                <button id="hangup-btn" class="ctl-btn ctl-btn--hangup" aria-label="挂断">
+                    <svg class="ctl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/>
+                        <line x1="23" y1="1" x2="1" y2="23"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="ring-audio" src="/static/assets/ring.mp3" preload="auto"></audio>
+    <audio id="connect-audio" src="/static/assets/connect.mp3" preload="auto"></audio>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
