@@ -27,6 +27,11 @@ async def index():
     return FileResponse("static/index.html")
 
 
+@app.get("/health")
+async def health():
+    return {"status": "ok", "model_loaded": pipeline is not None}
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket):
     await ws.accept()
