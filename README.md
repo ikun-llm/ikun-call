@@ -21,6 +21,19 @@ python server.py
 
 > 语音识别需要 Chrome 或 Edge 浏览器
 
+## Deployment
+
+CloudBase 容器服务名为 `ikun-call`，环境为
+`ai-native-2gknzsob14f42138`。当前恢复与发布状态见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+
+## Screenshots
+
+界面验证截图统一保存在 [`docs/screenshots/`](docs/screenshots/README.md)：
+
+| 桌面端通话 | 移动端通话 |
+| --- | --- |
+| ![桌面端通话状态](docs/screenshots/ikun-call-desktop-connected.png) | ![移动端通话状态](docs/screenshots/ikun-call-mobile-connected.png) |
+
 ## Architecture
 
 ```

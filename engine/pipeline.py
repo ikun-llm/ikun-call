@@ -1,3 +1,4 @@
+import asyncio
 import time
 from engine.llm import LLMEngine
 from engine.tts import TTSEngine
@@ -10,9 +11,9 @@ class VoicePipeline:
         self.tts = TTSEngine()
         print("[pipeline] Ready.")
 
-    async def process(self, user_text: str) -> tuple:
+    async def process(self, user_text: str, history: list) -> tuple:
         t0 = time.time()
-        reply = self.llm.chat(user_text)
+        reply = await asyncio.to_thread(self.llm.chat, user_text, history)
         t_llm = time.time() - t0
 
         t1 = time.time()
@@ -25,5 +26,5 @@ class VoicePipeline:
         )
         return reply, audio
 
-    def reset(self):
-        self.llm.reset()
+    def reset(self, history: list):
+        history.clear()

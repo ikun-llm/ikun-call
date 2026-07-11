@@ -1,6 +1,5 @@
 import json
 import base64
-import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
@@ -35,6 +34,7 @@ async def health():
 @app.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket):
     await ws.accept()
+    history = []
     print("[ws] Client connected")
     try:
         while True:
@@ -42,18 +42,20 @@ async def websocket_endpoint(ws: WebSocket):
             msg = json.loads(data)
 
             if msg.get("type") == "chat":
-                user_text = msg["text"]
+                user_text = str(msg.get("text", "")).strip()
+                if not user_text:
+                    await ws.send_text(json.dumps({
+                        "type": "error",
+                        "message": "消息不能为空",
+                    }, ensure_ascii=False))
+                    continue
 
                 await ws.send_text(json.dumps({
                     "type": "status",
                     "status": "thinking",
                 }))
 
-                loop = asyncio.get_event_loop()
-                reply, audio = await loop.run_in_executor(
-                    None,
-                    lambda: asyncio.run(pipeline.process(user_text)),
-                )
+                reply, audio = await pipeline.process(user_text, history)
 
                 await ws.send_text(json.dumps({
                     "type": "reply",
@@ -62,7 +64,7 @@ async def websocket_endpoint(ws: WebSocket):
                 }))
 
             elif msg.get("type") == "reset":
-                pipeline.reset()
+                pipeline.reset(history)
                 await ws.send_text(json.dumps({"type": "reset_ok"}))
 
     except WebSocketDisconnect:

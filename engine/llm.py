@@ -1,33 +1,37 @@
 import torch
+from threading import Lock
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from config import MODEL_PATH, SYSTEM_PROMPT, MAX_NEW_TOKENS, TEMPERATURE, TOP_P
 
 
 class LLMEngine:
     def __init__(self):
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        dtype = torch.float16 if self.device.type == "cuda" else torch.float32
         self.tokenizer = AutoTokenizer.from_pretrained(
             MODEL_PATH, trust_remote_code=True
         )
         self.model = AutoModelForCausalLM.from_pretrained(
-            MODEL_PATH, trust_remote_code=True, dtype=torch.float16
-        )
+            MODEL_PATH, trust_remote_code=True, dtype=dtype
+        ).to(self.device)
         self.model.eval()
-        self.history = []
+        self._generation_lock = Lock()
 
-    def chat(self, user_text):
-        self.history.append({"role": "user", "content": user_text})
+    def chat(self, user_text, history):
+        user_message = {"role": "user", "content": user_text}
         messages = (
             [{"role": "system", "content": SYSTEM_PROMPT}]
-            + self.history[-10:]
+            + history[-10:]
+            + [user_message]
         )
         input_ids = self.tokenizer.apply_chat_template(
             messages,
             tokenize=True,
             add_generation_prompt=True,
             return_tensors="pt",
-        )
+        ).to(self.device)
         attention_mask = torch.ones_like(input_ids)
-        with torch.no_grad():
+        with self._generation_lock, torch.no_grad():
             output_ids = self.model.generate(
                 input_ids,
                 attention_mask=attention_mask,
@@ -41,8 +45,8 @@ class LLMEngine:
         reply = self.tokenizer.decode(
             new_tokens, skip_special_tokens=True
         ).strip()
-        self.history.append({"role": "assistant", "content": reply})
+        history.extend([
+            user_message,
+            {"role": "assistant", "content": reply},
+        ])
         return reply
-
-    def reset(self):
-        self.history.clear()
