@@ -7,17 +7,23 @@
 - Service: `ikun-call`
 - Container port: `8000`
 - Health endpoint: `/health`
+- Production URL: `https://ikun-call-223854-8-1255322707.sh.run.tcloudbase.com/`
 
 ## Current Status
 
-The service record exists and allows public access, but CloudBase reports
-`ResourceUnavailable.ResourceFrozen` because the environment was suspended after
-prolonged inactivity. A deployment retry on 2026-07-12 was rejected before upload.
-The service is therefore not considered a live website until the environment is
-reactivated and the health endpoint is verified.
+As of 2026-07-12, the CloudBase environment has been reactivated and deployment
+`006` is normal with 100% of traffic. Production verification passed for the
+homepage, `/health`, WebSocket reset, model generation, text reply, and audio
+payload.
 
-Reactivate the resource by following the
-[CloudBase server reactivation guide](https://docs.cloudbase.net/run/faq/server), then run:
+The production fixes include:
+
+- cache `IKUN-LLM/ikun-2.5B` in the image instead of downloading it during startup;
+- accept both Tensor and Transformers 5.x `BatchEncoding` tokenizer output;
+- keep the WebSocket reply alive when Edge TTS is unavailable and let the browser
+  fall back to `speechSynthesis`.
+
+For a normal source release, run:
 
 ```bash
 tcb -e ai-native-2gknzsob14f42138 cloudrun deploy \
@@ -37,6 +43,11 @@ tcb -e ai-native-2gknzsob14f42138 cloudrun list \
 curl -fsS "${IKUN_CALL_URL}/health"
 ```
 
+The CPU PyTorch image is approximately 1.3 GB. A clean CloudBase source build may
+exceed the provider's build-task time limit even after the image has been pushed.
+If that happens, deploy the successfully pushed image through the CloudBase image
+deployment flow instead of rebuilding the same source.
+
 ## Local Container Verification
 
 ```bash
@@ -45,5 +56,6 @@ docker run --rm -p 8000:8000 ikun-call
 curl -fsS http://127.0.0.1:8000/health
 ```
 
-The container runs as the unprivileged `app` user and downloads the public
-`IKUN-LLM/ikun-2.5B` model on a cold start when no sibling model directory exists.
+The container runs as the unprivileged `app` user. The production Dockerfile caches
+the public model at `/app/model`, and `MODEL_PATH` can override model resolution for
+other environments.

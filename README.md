@@ -24,7 +24,12 @@ python server.py
 ## Deployment
 
 CloudBase 容器服务名为 `ikun-call`，环境为
-`ai-native-2gknzsob14f42138`。当前恢复与发布状态见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+`ai-native-2gknzsob14f42138`。生产地址为
+[ikun-call-223854-8-1255322707.sh.run.tcloudbase.com](https://ikun-call-223854-8-1255322707.sh.run.tcloudbase.com/)，
+当前恢复与发布状态见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+
+容器镜像内预置公开模型，启动时不依赖 Hugging Face 网络。服务端 TTS
+不可用时会保留文本回复，浏览器使用 `speechSynthesis` 降级播放。
 
 ## Screenshots
 
@@ -65,7 +70,7 @@ CloudBase 容器服务名为 `ikun-call`，环境为
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
-| `MODEL_PATH` | `../ikun-2.5B` | 模型路径 |
+| `MODEL_PATH` | `../ikun-2.5B` | 模型路径，可通过环境变量覆盖 |
 | `SYSTEM_PROMPT` | ikun 人设 | 系统提示词 |
 | `TTS_VOICE` | `zh-CN-YunxiNeural` | TTS 音色 |
 | `TTS_RATE` | `+10%` | 语速 |

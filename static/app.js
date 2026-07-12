@@ -6,7 +6,7 @@ var State = { IDLE:"idle", CONNECTING:"connecting", CONNECTED:"connected",
               LISTENING:"listening", PROCESSING:"processing", SPEAKING:"speaking" };
 
 var state = State.IDLE;
-var ws = null, recognition = null, currentAudio = null;
+var ws = null, recognition = null, currentAudio = null, currentSpeech = null;
 var callStartTime = null, timerInterval = null;
 var waveformRAF = null, wavePhase = 0, waveAmplitude = 0, waveTargetAmp = 0;
 var muted = false, transcriptExpanded = true, pendingRestart = false;
@@ -128,7 +128,7 @@ function connectWS(){
     ws.onmessage=function(ev){
         var m=JSON.parse(ev.data);
         if(m.type==="status"&&m.status==="thinking") setState(State.PROCESSING);
-        else if(m.type==="reply"){addMsg(m.text,"ikun");playAudio(m.audio)}
+        else if(m.type==="reply"){addMsg(m.text,"ikun");playAudio(m.audio,m.text)}
     };
     ws.onclose=function(){if(state!==State.IDLE)hangup()};
     ws.onerror=function(){statusText.textContent="连接失败"};
@@ -186,8 +186,18 @@ function toggleMute(){
 function sendChat(t){if(ws&&ws.readyState===1){ws.send(JSON.stringify({type:"chat",text:t}));setState(State.PROCESSING)}}
 
 // ---- Audio ----
-function playAudio(b64){
+function finishSpeaking(){if(state===State.SPEAKING)setState(State.CONNECTED)}
+function speakInBrowser(text){
+    if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){finishSpeaking();return}
+    window.speechSynthesis.cancel();
+    currentSpeech=new SpeechSynthesisUtterance(text);
+    currentSpeech.lang="zh-CN";currentSpeech.rate=1.1;
+    currentSpeech.onend=finishSpeaking;currentSpeech.onerror=finishSpeaking;
+    window.speechSynthesis.speak(currentSpeech);
+}
+function playAudio(b64,text){
     setState(State.SPEAKING);
+    if(!b64){speakInBrowser(text);return}
     var raw=atob(b64),bytes=new Uint8Array(raw.length);
     for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
     var url=URL.createObjectURL(new Blob([bytes],{type:"audio/mp3"}));
@@ -208,7 +218,7 @@ function clearTranscript(){while(transcript.firstChild)transcript.removeChild(tr
 
 // ---- Call / Hangup ----
 function startCall(){muted=false;setState(State.CONNECTING);clearTranscript();try{ringAudio.play()}catch(_){};connectWS()}
-function hangup(){stopASR();stopTimer();if(currentAudio){currentAudio.pause();currentAudio=null};ringAudio.pause();ringAudio.currentTime=0;disconnectWS();muted=false;setState(State.IDLE)}
+function hangup(){stopASR();stopTimer();if(currentAudio){currentAudio.pause();currentAudio=null};if("speechSynthesis" in window)window.speechSynthesis.cancel();currentSpeech=null;ringAudio.pause();ringAudio.currentTime=0;disconnectWS();muted=false;setState(State.IDLE)}
 
 // ---- Events ----
 callBtn.addEventListener("click",startCall);

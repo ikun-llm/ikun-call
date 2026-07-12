@@ -17,7 +17,11 @@ class VoicePipeline:
         t_llm = time.time() - t0
 
         t1 = time.time()
-        audio = await self.tts.synthesize(reply)
+        try:
+            audio = await self.tts.synthesize(reply)
+        except Exception as exc:
+            print(f"[pipeline] TTS fallback: {type(exc).__name__}: {exc}")
+            audio = b""
         t_tts = time.time() - t1
 
         print(
