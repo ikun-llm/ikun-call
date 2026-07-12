@@ -9,12 +9,14 @@ RUN pip install --no-cache-dir \
     torch --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements.txt
 
+# CloudBase runtime egress cannot reliably reach Hugging Face. Cache the small
+# public model in the image so application startup does not depend on the network.
+ENV MODEL_PATH=/app/model
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('IKUN-LLM/ikun-2.5B', local_dir='/app/model')"
+
 # Copy app code and run the service without root privileges.
 RUN useradd --create-home app
 COPY --chown=app:app . .
-
-# Model will be auto-downloaded from HuggingFace on first startup
-# (only 49MB, takes ~10s)
 
 EXPOSE 8000
 

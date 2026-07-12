@@ -3,7 +3,10 @@ from pathlib import Path
 
 # Paths — use HuggingFace model ID in production, local path in dev
 _local_model = Path(__file__).resolve().parent.parent / "ikun-2.5B"
-MODEL_PATH = str(_local_model) if _local_model.exists() else "IKUN-LLM/ikun-2.5B"
+MODEL_PATH = os.environ.get(
+    "MODEL_PATH",
+    str(_local_model) if _local_model.exists() else "IKUN-LLM/ikun-2.5B",
+)
 
 # LLM
 SYSTEM_PROMPT = (

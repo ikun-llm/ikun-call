@@ -24,13 +24,24 @@ class LLMEngine:
             + history[-10:]
             + [user_message]
         )
-        input_ids = self.tokenizer.apply_chat_template(
+        encoded = self.tokenizer.apply_chat_template(
             messages,
             tokenize=True,
             add_generation_prompt=True,
             return_tensors="pt",
-        ).to(self.device)
-        attention_mask = torch.ones_like(input_ids)
+        )
+        if hasattr(encoded, "get"):
+            input_ids = encoded["input_ids"]
+            attention_mask = encoded.get("attention_mask")
+        else:
+            input_ids = encoded
+            attention_mask = None
+        input_ids = input_ids.to(self.device)
+        attention_mask = (
+            attention_mask.to(self.device)
+            if attention_mask is not None
+            else torch.ones_like(input_ids)
+        )
         with self._generation_lock, torch.no_grad():
             output_ids = self.model.generate(
                 input_ids,
